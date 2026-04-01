@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Data Cleanroom</title>
+    <meta
+      name="description"
+      content="Clean messy CSV exports directly in the browser with profiling, transformations, and instant export."
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient ambient-one"></div>
+    <div class="ambient ambient-two"></div>
+    <div class="ambient ambient-three"></div>
+
+    <div class="page-shell">
+      <header class="hero panel">
+        <div class="hero-copy">
+          <p class="eyebrow">Static Web Tool | Local First | Portfolio Project</p>
+          <h1>Data Cleanroom</h1>
+          <p class="hero-text">
+            Turn messy CSV exports into structured, reusable data without leaving the browser.
+          </p>
+          <div class="hero-actions">
+            <button id="loadSampleBtn" class="btn btn-primary">Load Sample Data</button>
+            <label class="btn btn-secondary file-label" for="fileInput">Import CSV</label>
+            <input id="fileInput" type="file" accept=".csv,text/csv" hidden />
+          </div>
+          <div class="hero-meta">
+            <span class="pill">No uploads</span>
+            <span class="pill">CSV in, CSV or JSON out</span>
+            <span class="pill" id="sessionStatus">Session saved locally</span>
+          </div>
+        </div>
+
+        <div class="hero-side">
+          <div class="score-card">
+            <p class="mini-label">Dataset Quality</p>
+            <div class="score-value">
+              <span id="qualityScore">0</span>
+              <small>/100</small>
+            </div>
+            <p id="qualitySummary" class="score-summary">
+              Load a file or sample data to generate a score.
+            </p>
+          </div>
+          <div class="dataset-meta">
+            <div>
+              <span class="mini-label">Active Dataset</span>
+              <strong id="datasetName">No file loaded</strong>
+            </div>
+            <div>
+              <span class="mini-label">Search Results</span>
+              <strong id="searchCount">0 rows</strong>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <section class="ingest panel">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">Ingest</p>
+            <h2>Paste Raw CSV</h2>
+          </div>
+          <button id="importTextBtn" class="btn btn-ghost">Use Pasted Data</button>
+        </div>
+        <textarea
+          id="csvTextarea"
+          rows="7"
+          placeholder="Paste CSV content here..."
+        ></textarea>
+      </section>
+
+      <main class="workspace">
+        <aside class="left-column">
+          <section class="panel metrics-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Signals</p>
+                <h2>Dataset Snapshot</h2>
+              </div>
+            </div>
+            <div class="metrics-grid">
+              <article class="metric-card">
+                <span class="metric-label">Rows</span>
+                <strong id="rowCount">0</strong>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Columns</span>
+                <strong id="columnCount">0</strong>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Completeness</span>
+                <strong id="completenessValue">0%</strong>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Duplicates</span>
+                <strong id="duplicateCount">0</strong>
+              </article>
+            </div>
+          </section>
+
+          <section class="panel transform-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Transform</p>
+                <h2>Cleanup Controls</h2>
+              </div>
+            </div>
+
+            <label class="field-label" for="activeColumnSelect">Selected Column</label>
+            <select id="activeColumnSelect"></select>
+
+            <div class="action-grid">
+              <button id="smartCleanBtn" class="btn btn-primary">Smart Clean</button>
+              <button id="trimBtn" class="btn btn-secondary">Trim Whitespace</button>
+              <button id="removeBlankBtn" class="btn btn-secondary">Remove Blank Rows</button>
+              <button id="dedupeBtn" class="btn btn-secondary">Deduplicate Rows</button>
+              <button id="normalizeBtn" class="btn btn-secondary">Normalize Selected</button>
+              <button id="lowercaseBtn" class="btn btn-secondary">Lowercase Selected</button>
+              <button id="sortBtn" class="btn btn-secondary">Sort Selected</button>
+              <button id="resetBtn" class="btn btn-ghost">Reset Dataset</button>
+            </div>
+          </section>
+
+          <section class="panel profile-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Profile</p>
+                <h2>Column Insights</h2>
+              </div>
+            </div>
+            <div id="columnProfiles" class="profile-list"></div>
+          </section>
+
+          <section class="panel log-panel">
+            <div class="section-heading compact">
+              <div>
+                <p class="section-kicker">Activity</p>
+                <h2>Recent Actions</h2>
+              </div>
+            </div>
+            <ul id="activityList" class="activity-list"></ul>
+          </section>
+        </aside>
+
+        <section class="right-column">
+          <section class="panel preview-panel">
+            <div class="preview-topbar">
+              <div>
+                <p class="section-kicker">Preview</p>
+                <h2>Cleaned Dataset</h2>
+              </div>
+
+              <div class="preview-tools">
+                <input id="searchInput" type="search" placeholder="Search rows..." />
+                <button id="exportCsvBtn" class="btn btn-secondary">Export CSV</button>
+                <button id="exportJsonBtn" class="btn btn-secondary">Export JSON</button>
+              </div>
+            </div>
+
+            <div class="table-shell">
+              <table>
+                <thead id="tableHead"></thead>
+                <tbody id="tableBody"></tbody>
+              </table>
+            </div>
+
+            <div class="table-footer">
+              <span id="paginationLabel">Page 1 of 1</span>
+              <div class="pager-actions">
+                <button id="prevPageBtn" class="btn btn-ghost">Previous</button>
+                <button id="nextPageBtn" class="btn btn-ghost">Next</button>
+              </div>
+            </div>
+          </section>
+        </section>
+      </main>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>
